@@ -63,6 +63,7 @@ st.markdown(
     }
     [data-testid="stSidebar"] { background: #102a43; }
     [data-testid="stSidebar"] * { color: #edf5fa; }
+    [data-testid="stSidebar"] .sidebar-note { color: #60a5fa !important; }
     [data-testid="stSidebar"] [data-testid="stMetric"] { background: #173b55; border-color: #31566d; }
     .result-panel {
         background: white; border: 1px solid #dce8ee; border-radius: 20px;
@@ -171,9 +172,10 @@ with st.sidebar:
     st.write("**Input features**")
     st.write(f"{len(model_features)}")
     st.markdown("---")
-    st.info(
-        "The model evaluates the entered details together. It does not apply "
-        "a fixed rule that applicants with no assets must be rejected."
+    st.markdown(
+        '<p class="sidebar-note">The model evaluates the entered details together. '
+        'It does not apply a fixed rule that applicants with no assets must be rejected.</p>',
+        unsafe_allow_html=True,
     )
     st.caption("Built as a learning project using Python, pandas and Streamlit.")
 
