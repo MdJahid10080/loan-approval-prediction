@@ -63,7 +63,7 @@ st.markdown(
     }
     [data-testid="stSidebar"] { background: #102a43; }
     [data-testid="stSidebar"] * { color: #edf5fa; }
-    [data-testid="stSidebar"] .sidebar-note { color: #60a5fa !important; }
+    [data-testid="stSidebar"] .sidebar-note { color: #ffffff !important; }
     [data-testid="stSidebar"] [data-testid="stMetric"] { background: #173b55; border-color: #31566d; }
     .result-panel {
         background: white; border: 1px solid #dce8ee; border-radius: 20px;
