@@ -4,7 +4,11 @@ A beginner-friendly machine-learning project that estimates whether a loan appli
 
 ## Live application
 
-After deployment, add your Streamlit Community Cloud app URL here.
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=MdJahid10080/loan-approval-prediction&branch=main&mainModule=app.py)
+
+**Deploy the app:** [Open this repository in Streamlit Community Cloud](https://share.streamlit.io/deploy?repository=MdJahid10080/loan-approval-prediction&branch=main&mainModule=app.py)
+
+After completing deployment, Streamlit will provide a public app URL. Add that URL above as the live application link.
 
 ## Project files
 
@@ -34,9 +38,9 @@ The dataset and model files must remain in the repository root next to `app.py`.
 
 ## Deploy on Streamlit Community Cloud
 
-1. Sign in at https://share.streamlit.io/ using the GitHub account that owns this repository.
-2. Select **Create app**.
-3. Choose repository `MdJahid10080/loan-approval-prediction`, branch `main`, and main file path `app.py`.
+1. Click the **Deploy the app** link above.
+2. Sign in using the GitHub account that owns this repository.
+3. Confirm repository `MdJahid10080/loan-approval-prediction`, branch `main`, and main file path `app.py`.
 4. Select **Deploy**.
 
 Streamlit Community Cloud will install the packages from `requirements.txt`.
