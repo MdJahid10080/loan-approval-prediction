@@ -20,6 +20,21 @@ A beginner-friendly machine-learning project that estimates whether a loan appli
 8. Run 5-fold cross-validation using macro F1.
 9. Save the trained model with Joblib and use it in a Streamlit application.
 
+## Project workflow diagram
+
+```mermaid
+flowchart TD
+    A[Loan dataset] --> B[Data cleaning]
+    B --> C[Handle missing values]
+    C --> D[Pandas one-hot encoding]
+    D --> E[Train/test split]
+    E --> F[Random Forest Classifier]
+    F --> G[Model evaluation]
+    G --> H[Save model with Joblib]
+    H --> I[Streamlit applicant form]
+    I --> J[Prediction and probability estimates]
+```
+
 ## Project files
 
 - \`loan_approval.ipynb\` — data exploration, preprocessing, model training, evaluation, cross-validation, and feature importance.
