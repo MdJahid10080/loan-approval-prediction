@@ -64,16 +64,15 @@ with st.form("loan_application_form"):
         series = feature_data[column]
         with target_col:
             if pd.api.types.is_numeric_dtype(series):
-                minimum = float(series.min())
-                maximum = float(series.max())
+                # No dataset-based min/max limits: applicants can enter values
+                # outside the training dataset's observed range.
                 default = float(series.median())
-                step = 1.0 if pd.api.types.is_integer_dtype(series) else max((maximum - minimum) / 100, 0.01)
+                step = 1.0 if pd.api.types.is_integer_dtype(series) else max(abs(default) / 100, 0.01)
                 values[column] = st.number_input(
                     column.replace("_", " ").title(),
-                    min_value=minimum,
-                    max_value=maximum,
-                    value=min(max(default, minimum), maximum),
+                    value=default,
                     step=step,
+                    format="%.2f",
                 )
             else:
                 options = sorted(series.dropna().astype(str).unique().tolist())
