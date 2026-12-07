@@ -119,6 +119,24 @@ st.markdown(
     [data-testid="stSidebar"] [data-testid="stSelectbox"] label {
         color: #d9e3dc !important; font-weight: 700;
     }
+    [data-testid="stSidebar"] h4,
+    [data-testid="stSidebar"] [data-testid="stMarkdown"] h4 {
+        color: #f4f1e8 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stCaption"],
+    [data-testid="stSidebar"] [data-testid="stCaption"] p {
+        color: #c2d0c9 !important; opacity: 1 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"],
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div {
+        background: #1b3338 !important; border: 1px solid #60766b !important;
+        border-radius: 10px !important; opacity: 1 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] *,
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] span {
+        color: #fffdf6 !important; -webkit-text-fill-color: #fffdf6 !important;
+        opacity: 1 !important;
+    }
     [data-testid="stSidebar"] [data-baseweb="select"] > div {
         background: #1b3338 !important; border: 1px solid #60766b !important;
         border-radius: 10px !important;
