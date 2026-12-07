@@ -70,17 +70,50 @@ st.markdown(
         padding: 1.25rem 1.5rem; box-shadow: 0 10px 30px rgba(31,55,78,.06);
     }
     .small-note { color: #718397; font-size: .83rem; }
-    .hero { position: relative; overflow: hidden; }
-    .hero:after { content: ""; position: absolute; width: 250px; height: 250px;
-        right: -70px; top: -110px; border: 1px solid rgba(255,255,255,.18);
-        border-radius: 50%; box-shadow: 0 0 0 28px rgba(255,255,255,.04),
-        0 0 0 58px rgba(255,255,255,.035); pointer-events: none; }
-    div[data-testid="stTabs"] button[role="tab"] { border-radius: 12px 12px 0 0;
-        font-weight: 700; padding: .75rem 1rem; }
+    /* LoanLens: private-banking inspired visual system */
+    .stApp { background: radial-gradient(circle at 85% 4%, #e3eee9 0, transparent 28%),
+        linear-gradient(145deg, #f7f5ef 0%, #f1f5f2 55%, #eaf1ef 100%); }
+    .block-container { max-width: 1260px; padding-top: 1.5rem; }
+    .hero { position: relative; overflow: hidden; padding: 2.6rem 2.7rem;
+        border: 1px solid rgba(255,255,255,.14);
+        background: linear-gradient(118deg, #101f2b 0%, #173c43 58%, #17665e 100%);
+        box-shadow: 0 24px 55px rgba(16,31,43,.18); }
+    .hero:after { content: ""; position: absolute; width: 310px; height: 310px;
+        right: -75px; top: -155px; border: 1px solid rgba(218,190,123,.45);
+        border-radius: 50%; box-shadow: 0 0 0 24px rgba(218,190,123,.07),
+        0 0 0 54px rgba(218,190,123,.05), 0 0 0 88px rgba(218,190,123,.035);
+        pointer-events: none; }
+    .hero-kicker { color: #e0c88e; }
+    .hero h1 { letter-spacing: -.045em; font-size: clamp(2.6rem, 5vw, 3.8rem); }
+    .hero p { color: #d8e5df; line-height: 1.7; max-width: 760px; }
+    .metric-card { background: rgba(255,255,255,.82); border: 1px solid #dce6df;
+        border-radius: 16px; box-shadow: 0 9px 25px rgba(22,52,48,.055); }
+    .metric-label { color: #61766d; letter-spacing: .11em; }
+    .metric-value { color: #183a36; }
+    .section-heading { color: #173c38; letter-spacing: -.025em; }
+    div[data-testid="stForm"] { background: rgba(255,255,255,.88);
+        border: 1px solid #dce6df; box-shadow: 0 18px 40px rgba(22,52,48,.07); }
+    div.stButton > button, div[data-testid="stFormSubmitButton"] > button {
+        background: linear-gradient(105deg, #17665e, #204b49);
+        box-shadow: 0 7px 16px rgba(23,102,94,.16); }
+    div.stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {
+        background: linear-gradient(105deg, #12574f, #173d3b); transform: translateY(-1px); }
+    div[data-testid="stTabs"] button[role="tab"] { border-radius: 11px 11px 0 0;
+        font-weight: 700; padding: .8rem 1rem; }
     div[data-testid="stTabs"] button[aria-selected="true"] {
-        color: #087e8b; border-bottom: 3px solid #087e8b; }
-    div[data-testid="stExpander"] { border: 1px solid #dce8ee;
-        border-radius: 16px; background: rgba(255,255,255,.72); }
+        color: #17665e; border-bottom: 3px solid #c6a968; }
+    div[data-testid="stExpander"] { border: 1px solid #dce6df;
+        border-radius: 15px; background: rgba(255,255,255,.72); }
+    .story-card { background: rgba(255,255,255,.83); border: 1px solid #dce6df;
+        border-radius: 17px; padding: 1.15rem 1.25rem; min-height: 155px;
+        box-shadow: 0 8px 24px rgba(22,52,48,.045); }
+    .story-tag { color: #a17d36; font-size: .72rem; font-weight: 800;
+        letter-spacing: .12em; text-transform: uppercase; margin-bottom: .5rem; }
+    .story-title { color: #183a36; font-size: 1.08rem; font-weight: 800; margin-bottom: .45rem; }
+    .story-copy { color: #63766e; font-size: .91rem; line-height: 1.55; }
+    .eyebrow { color: #a17d36; font-size: .72rem; font-weight: 800;
+        letter-spacing: .13em; text-transform: uppercase; }
+    [data-testid="stSidebar"] { background: #101f2b; }
     [data-testid="stSidebar"] a:hover { background: rgba(255,255,255,.08); }
     </style>
     """,
@@ -90,10 +123,11 @@ st.markdown(
 st.markdown(
     """
     <div class="hero">
-      <div class="hero-kicker">Smart finance • Interactive ML demo</div>
-      <h1>LoanLens</h1>
-      <p>Explore a loan application with a Random Forest model. Add applicant details,
-      run a prediction, and review the model's estimated class probabilities.</p>
+      <div class="hero-kicker">Credit intelligence studio &nbsp; / &nbsp; Machine learning</div>
+      <h1>LoanLens<span style="color:#e0c88e">.</span></h1>
+      <p>A clearer way to explore loan application patterns. Assess a sample profile,
+      understand the signals behind a Random Forest prediction, and turn model output
+      into an explainable learning experience.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -157,12 +191,19 @@ if saved_feature_names is not None and list(saved_feature_names) != model_featur
     )
     st.stop()
 
-# Dashboard overview
-metric_cols = st.columns(3)
+# Dashboard overview and dataset context
+target_counts = data[TARGET].astype(str).str.strip().value_counts()
+approved_count = sum(
+    count for label, count in target_counts.items()
+    if label.lower() in {"approved", "approve"}
+)
+approval_share = approved_count / max(int(target_counts.sum()), 1)
+metric_cols = st.columns(4)
 metrics = [
-    ("TRAINING RECORDS", f"{len(data):,}"),
+    ("APPLICATION RECORDS", f"{len(data):,}"),
     ("MODEL", "Random Forest"),
     ("MODEL INPUTS", f"{len(model_features)} features"),
+    ("APPROVED IN DATA", f"{approval_share:.1%}"),
 ]
 for col, (label, value) in zip(metric_cols, metrics):
     with col:
@@ -171,6 +212,44 @@ for col, (label, value) in zip(metric_cols, metrics):
             f'<div class="metric-value">{value}</div></div>',
             unsafe_allow_html=True,
         )
+
+st.markdown('<div class="eyebrow">The lending challenge</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-heading">From scattered applicant data to a structured model insight</div>', unsafe_allow_html=True)
+story_cols = st.columns(3)
+stories = [
+    ("THE PROBLEM", "Many variables, one decision",
+     "Loan applications combine income, credit history, loan size, employment and asset information. Reviewing many signals together can be difficult to interpret consistently."),
+    ("THE APPROACH", "A machine-learning lens",
+     "This project uses a Random Forest classifier trained on historical labelled examples to learn patterns across applicant features and estimate a class."),
+    ("THE VALUE", "A faster learning workflow",
+     "Explore applicant scenarios, compare estimated class probabilities and inspect global feature importance—all in one interactive workspace.")
+]
+for col, (tag, title, copy) in zip(story_cols, stories):
+    with col:
+        st.markdown(
+            f'<div class="story-card"><div class="story-tag">{tag}</div>'
+            f'<div class="story-title">{title}</div><div class="story-copy">{copy}</div></div>',
+            unsafe_allow_html=True,
+        )
+
+st.markdown("")
+overview_left, overview_right = st.columns([1.15, 1])
+with overview_left:
+    st.markdown('<div class="eyebrow">Dataset snapshot</div>', unsafe_allow_html=True)
+    st.markdown("**Historical target distribution**")
+    st.caption("Shows the labels in the supplied dataset, not live lending performance.")
+    target_chart = target_counts.rename_axis("Historical loan status").reset_index(name="Applications")
+    st.bar_chart(target_chart.set_index("Historical loan status"), use_container_width=True)
+with overview_right:
+    st.markdown('<div class="eyebrow">How LoanLens works</div>', unsafe_allow_html=True)
+    st.markdown("**A simple, transparent workflow**")
+    st.markdown(
+        "1. **Profile** — enter applicant and loan details.\n"
+        "2. **Encode** — align categorical and numeric inputs with the model features.\n"
+        "3. **Predict** — run the saved Random Forest classifier.\n"
+        "4. **Explore** — review class estimates and global feature importance."
+    )
+    st.info("The app is a portfolio and educational prototype. It is not a credit-scoring service or a substitute for responsible underwriting.")
 
 with st.sidebar:
     st.markdown("## 🏦 LoanLens")
