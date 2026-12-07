@@ -252,49 +252,61 @@ with overview_right:
     st.info("The app is a portfolio and educational prototype. It is not a credit-scoring service or a substitute for responsible underwriting.")
 
 with st.sidebar:
-    st.markdown("## 🏦 LoanLens")
-    st.caption("Model dashboard")
-    st.markdown("---")
-    st.markdown("### About the model")
-    st.write("**Algorithm**")
-    st.write("Random Forest Classifier")
-    st.write("**Dataset records**")
-    st.write(f"{len(data):,}")
-    st.write("**Input features**")
-    st.write(f"{len(model_features)}")
-    st.markdown("---")
     st.markdown(
-        '<p class="sidebar-note">The model evaluates the entered details together. '
-        'It does not apply a fixed rule that applicants with no assets must be rejected.</p>',
+        """
+        <div style="padding:8px 0 14px;">
+          <div style="font-size:2rem;line-height:1.2;">🏦</div>
+          <div style="font-size:1.35rem;font-weight:800;letter-spacing:-.03em;color:#f4f1e8;">LoanLens</div>
+          <div style="font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:#b9c9bf;margin-top:3px;">Credit intelligence studio</div>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
-    st.caption("Built as a learning project using Python, pandas and Streamlit.")
-    st.markdown("---")
-    st.markdown("### 🚀 Try a sample")
+    st.markdown(
+        """
+        <div style="background:#1b3338;border:1px solid #34514d;border-radius:13px;padding:12px 13px;margin:2px 0 15px;">
+          <div style="font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#c6a968;font-weight:800;">Model at a glance</div>
+          <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px;">
+            <div><div style="font-size:1.2rem;font-weight:800;color:#fff;">4,269</div><div style="font-size:.7rem;color:#bdcbc5;">Records</div></div>
+            <div><div style="font-size:1.2rem;font-weight:800;color:#fff;">11</div><div style="font-size:.7rem;color:#bdcbc5;">Features</div></div>
+            <div><div style="font-size:1.05rem;font-weight:800;color:#fff;">RF</div><div style="font-size:.7rem;color:#bdcbc5;">Classifier</div></div>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown("#### 🧪 Explore a demo")
     sample_rows = {}
     for status in data[TARGET].dropna().astype(str).unique():
         matching = data[data[TARGET].astype(str).str.lower() == status.lower()]
         if not matching.empty:
-            sample_rows[f"Example: {status.title()}"] = matching.iloc[0]
-    sample_options = ["Custom application"] + list(sample_rows.keys())
+            sample_rows[f"{status.title()} example"] = matching.iloc[0]
+    sample_options = ["Enter my own details"] + list(sample_rows.keys())
     selected_sample = st.selectbox(
-        "Load an example applicant",
+        "Applicant scenario",
         sample_options,
-        help="Choose a sample to prefill the application form, or keep Custom application.",
+        help="Load a historical example profile into the form. You can edit the values.",
         key="loanlens_sample_profile",
     )
     preset_row = sample_rows.get(selected_sample)
     if preset_row is not None:
-        st.caption("Sample values loaded into the form below. You can edit any field.")
+        st.caption("Example loaded · adjust any field before predicting.")
     else:
-        st.caption("Enter your own applicant details in the workspace.")
+        st.caption("Start with a blank profile using typical dataset values.")
     st.markdown("---")
+    st.markdown("#### About this prototype")
+    st.markdown(
+        '<div style="font-size:.82rem;line-height:1.55;color:#c2d0c9;">'
+        'Random Forest evaluates applicant details together. A prediction is a model estimate, '
+        'not a lending decision or a guarantee.</div>',
+        unsafe_allow_html=True,
+    )
     st.markdown(
         '<a href="https://github.com/MdJahid10080/loan-approval-prediction" '
         'target="_blank" rel="noopener noreferrer" '
-        'style="display:block;text-align:center;padding:10px 12px;'
-        'border:1px solid #4b7186;border-radius:10px;color:#a8e6df;'
-        'font-weight:700;text-decoration:none;">💻 View Project on GitHub ↗</a>',
+        'style="display:block;margin-top:15px;text-align:center;padding:11px 10px;'
+        'border:1px solid #60766b;border-radius:10px;color:#e3cf9d;'
+        'font-size:.83rem;font-weight:800;text-decoration:none;">↗ &nbsp; Project source on GitHub</a>',
         unsafe_allow_html=True,
     )
 
