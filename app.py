@@ -156,7 +156,136 @@ st.markdown(
     [data-baseweb="popover"] [aria-selected="true"] {
         background: #e3eee9 !important; color: #17665e !important;
     }
-n"
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.markdown(
+    """
+    <div class="hero">
+      <div class="hero-kicker">Credit intelligence studio &nbsp; / &nbsp; Machine learning</div>
+      <h1>LoanLens<span style="color:#e0c88e">.</span></h1>
+      <p>A clearer way to explore loan application patterns. Assess a sample profile,
+      understand the signals behind a Random Forest prediction, and turn model output
+      into an explainable learning experience.</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.caption(
+    "Educational demonstration only — not a lending decision, financial advice, "
+    "or a guarantee of approval."
+)
+
+
+@st.cache_resource
+def load_model():
+    return joblib.load(MODEL_PATH)
+
+
+@st.cache_data
+def load_reference_data():
+    # The repository file contains CSV text despite its .xls extension.
+    data = pd.read_csv(DATA_PATH)
+    data.columns = data.columns.str.strip()
+    for column in data.select_dtypes(include=["object", "str"]).columns:
+        data[column] = data[column].str.strip()
+    return data.drop_duplicates()
+
+
+try:
+    data = load_reference_data()
+    model = load_model()
+except Exception:
+    st.error(
+        "The model or dataset could not be loaded. Check that both files are in "
+        "the repository root and that the saved model is compatible with the "
+        "installed scikit-learn version."
+    )
+    st.stop()
+
+if TARGET not in data.columns:
+    st.error("The dataset is missing the loan_status target column.")
+    st.stop()
+
+feature_data = data.drop(
+    columns=[TARGET] + [c for c in ID_COLUMNS if c in data.columns]
+).copy()
+encoded_reference = pd.get_dummies(feature_data, drop_first=True, dtype=int)
+model_features = list(encoded_reference.columns)
+expected_count = getattr(model, "n_features_in_", len(model_features))
+saved_feature_names = getattr(model, "feature_names_in_", None)
+
+if len(model_features) != expected_count:
+    st.error(
+        "The saved model and dataset have different feature counts. "
+        "Use the exact dataset used to train the model."
+    )
+    st.stop()
+
+if saved_feature_names is not None and list(saved_feature_names) != model_features:
+    st.error(
+        "The model feature names or order do not match the current dataset. "
+        "Retrain and save the model using the notebook in this repository."
+    )
+    st.stop()
+
+# Dashboard overview and dataset context
+target_counts = data[TARGET].astype(str).str.strip().value_counts()
+approved_count = sum(
+    count for label, count in target_counts.items()
+    if label.lower() in {"approved", "approve"}
+)
+approval_share = approved_count / max(int(target_counts.sum()), 1)
+metric_cols = st.columns(4)
+metrics = [
+    ("APPLICATION RECORDS", f"{len(data):,}"),
+    ("MODEL", "Random Forest"),
+    ("MODEL INPUTS", f"{len(model_features)} features"),
+    ("APPROVED IN DATA", f"{approval_share:.1%}"),
+]
+for col, (label, value) in zip(metric_cols, metrics):
+    with col:
+        st.markdown(
+            f'<div class="metric-card"><div class="metric-label">{label}</div>'
+            f'<div class="metric-value">{value}</div></div>',
+            unsafe_allow_html=True,
+        )
+
+st.markdown('<div class="eyebrow">The lending challenge</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-heading">From scattered applicant data to a structured model insight</div>', unsafe_allow_html=True)
+story_cols = st.columns(3)
+stories = [
+    ("THE PROBLEM", "Many variables, one decision",
+     "Loan applications combine income, credit history, loan size, employment and asset information. Reviewing many signals together can be difficult to interpret consistently."),
+    ("THE APPROACH", "A machine-learning lens",
+     "This project uses a Random Forest classifier trained on historical labelled examples to learn patterns across applicant features and estimate a class."),
+    ("THE VALUE", "A faster learning workflow",
+     "Explore applicant scenarios, compare estimated class probabilities and inspect global feature importance—all in one interactive workspace.")
+]
+for col, (tag, title, copy) in zip(story_cols, stories):
+    with col:
+        st.markdown(
+            f'<div class="story-card"><div class="story-tag">{tag}</div>'
+            f'<div class="story-title">{title}</div><div class="story-copy">{copy}</div></div>',
+            unsafe_allow_html=True,
+        )
+
+st.markdown("")
+overview_left, overview_right = st.columns([1.15, 1])
+with overview_left:
+    st.markdown('<div class="eyebrow">Dataset snapshot</div>', unsafe_allow_html=True)
+    st.markdown("**Historical target distribution**")
+    st.caption("Shows the labels in the supplied dataset, not live lending performance.")
+    target_chart = target_counts.rename_axis("Historical loan status").reset_index(name="Applications")
+    st.bar_chart(target_chart.set_index("Historical loan status"), use_container_width=True)
+with overview_right:
+    st.markdown('<div class="eyebrow">How LoanLens works</div>', unsafe_allow_html=True)
+    st.markdown("**A simple, transparent workflow**")
+    st.markdown(
+        "1. **Profile** — enter applicant and loan details.\n"
         "2. **Encode** — align categorical and numeric inputs with the model features.\n"
         "3. **Predict** — run the saved Random Forest classifier.\n"
         "4. **Explore** — review class estimates and global feature importance."
