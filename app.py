@@ -178,6 +178,15 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
     st.caption("Built as a learning project using Python, pandas and Streamlit.")
+    st.markdown("---")
+    st.markdown(
+        '<a href="https://github.com/MdJahid10080/loan-approval-prediction" '
+        'target="_blank" rel="noopener noreferrer" '
+        'style="display:block;text-align:center;padding:10px 12px;'
+        'border:1px solid #4b7186;border-radius:10px;color:#a8e6df;'
+        'font-weight:700;text-decoration:none;">💻 View Project on GitHub ↗</a>',
+        unsafe_allow_html=True,
+    )
 
 st.markdown('<div class="section-heading">Applicant workspace</div>', unsafe_allow_html=True)
 st.markdown(
