@@ -115,6 +115,27 @@ st.markdown(
         letter-spacing: .13em; text-transform: uppercase; }
     [data-testid="stSidebar"] { background: #101f2b; }
     [data-testid="stSidebar"] a:hover { background: rgba(255,255,255,.08); }
+    /* Match the applicant scenario selector to LoanLens' dark green and ivory palette. */
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] label {
+        color: #d9e3dc !important; font-weight: 700;
+    }
+    [data-testid="stSidebar"] [data-baseweb="select"] > div {
+        background: #1b3338 !important; border: 1px solid #60766b !important;
+        border-radius: 10px !important;
+    }
+    [data-testid="stSidebar"] [data-baseweb="select"] * {
+        color: #f4f1e8 !important;
+    }
+    [data-baseweb="popover"] [role="listbox"] {
+        background: #f7f5ef !important; border: 1px solid #cbd8ce !important;
+    }
+    [data-baseweb="popover"] [role="option"] {
+        background: #f7f5ef !important; color: #183a36 !important;
+    }
+    [data-baseweb="popover"] [role="option"]:hover,
+    [data-baseweb="popover"] [aria-selected="true"] {
+        background: #e3eee9 !important; color: #17665e !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
