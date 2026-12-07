@@ -70,6 +70,18 @@ st.markdown(
         padding: 1.25rem 1.5rem; box-shadow: 0 10px 30px rgba(31,55,78,.06);
     }
     .small-note { color: #718397; font-size: .83rem; }
+    .hero { position: relative; overflow: hidden; }
+    .hero:after { content: ""; position: absolute; width: 250px; height: 250px;
+        right: -70px; top: -110px; border: 1px solid rgba(255,255,255,.18);
+        border-radius: 50%; box-shadow: 0 0 0 28px rgba(255,255,255,.04),
+        0 0 0 58px rgba(255,255,255,.035); pointer-events: none; }
+    div[data-testid="stTabs"] button[role="tab"] { border-radius: 12px 12px 0 0;
+        font-weight: 700; padding: .75rem 1rem; }
+    div[data-testid="stTabs"] button[aria-selected="true"] {
+        color: #087e8b; border-bottom: 3px solid #087e8b; }
+    div[data-testid="stExpander"] { border: 1px solid #dce8ee;
+        border-radius: 16px; background: rgba(255,255,255,.72); }
+    [data-testid="stSidebar"] a:hover { background: rgba(255,255,255,.08); }
     </style>
     """,
     unsafe_allow_html=True,
@@ -179,6 +191,25 @@ with st.sidebar:
     )
     st.caption("Built as a learning project using Python, pandas and Streamlit.")
     st.markdown("---")
+    st.markdown("### 🚀 Try a sample")
+    sample_rows = {}
+    for status in data[TARGET].dropna().astype(str).unique():
+        matching = data[data[TARGET].astype(str).str.lower() == status.lower()]
+        if not matching.empty:
+            sample_rows[f"Example: {status.title()}"] = matching.iloc[0]
+    sample_options = ["Custom application"] + list(sample_rows.keys())
+    selected_sample = st.selectbox(
+        "Load an example applicant",
+        sample_options,
+        help="Choose a sample to prefill the application form, or keep Custom application.",
+        key="loanlens_sample_profile",
+    )
+    preset_row = sample_rows.get(selected_sample)
+    if preset_row is not None:
+        st.caption("Sample values loaded into the form below. You can edit any field.")
+    else:
+        st.caption("Enter your own applicant details in the workspace.")
+    st.markdown("---")
     st.markdown(
         '<a href="https://github.com/MdJahid10080/loan-approval-prediction" '
         'target="_blank" rel="noopener noreferrer" '
@@ -190,9 +221,11 @@ with st.sidebar:
 
 st.markdown('<div class="section-heading">Applicant workspace</div>', unsafe_allow_html=True)
 st.markdown(
-    '<div class="section-sub">Complete the three sections below, then run the prediction.</div>',
+    '<div class="section-sub">Build a profile, explore the sample scenarios, and see how the model responds. '
+    'You can change every prefilled value before analysing.</div>',
     unsafe_allow_html=True,
 )
+st.info("💡 **New here?** Select an example applicant in the sidebar to explore the app without entering every value.")
 
 # Keep all original dataset features, while grouping the fields into a guided form.
 profile_columns = [
@@ -224,7 +257,11 @@ with st.form("loan_application_form"):
                 label = column.replace("_", " ").title()
                 with input_cols[index % 2]:
                     if pd.api.types.is_numeric_dtype(series):
-                        default = float(series.median())
+                        default = (
+                            float(preset_row[column])
+                            if preset_row is not None and pd.notna(preset_row[column])
+                            else float(series.median())
+                        )
                         integer = pd.api.types.is_integer_dtype(series)
                         args = {
                             "label": label,
@@ -253,7 +290,13 @@ with st.form("loan_application_form"):
                         if not options:
                             st.error(f"No choices are available for {label}.")
                             st.stop()
-                        values[column] = st.selectbox(label, options)
+                        preferred = (
+                            str(preset_row[column])
+                            if preset_row is not None and pd.notna(preset_row[column])
+                            else options[0]
+                        )
+                        selected_index = options.index(preferred) if preferred in options else 0
+                        values[column] = st.selectbox(label, options, index=selected_index)
 
     st.markdown("---")
     submitted = st.form_submit_button(
